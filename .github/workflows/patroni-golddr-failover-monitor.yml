@@ -30,20 +30,18 @@ jobs:
     # Generally this would be development/testing/production
     environment: GDX-Gold
     steps:
-      - name: Openshift GOLD Cluster Login
-        uses: redhat-actions/oc-login@v1.1
-        with:
-          # to get this info do a "oc whoami --show-server" -
-          openshift_server_url: https://api.gold.devops.gov.bc.ca:6443
-          # get this from the SA secret, it's one of the 4 generated secrets. I'm using the pipeline SA for this workflow.
-          openshift_token: ${{ secrets.OC4_GOLD_SA_TOKEN }}
-          insecure_skip_tls_verify: true
-          namespace: ${{ secrets.OC4_GOLD_LICENSE_PLATE}}
+      - name: Install CLI tools from OpenShift Mirror
+        run: |
+          curl -L -o oc.tar.gz https://mirror.openshift.com/pub/openshift-v4/clients/ocp/latest/openshift-client-linux.tar.gz
+          tar -xvf oc.tar.gz
+          sudo mv oc /usr/local/bin/
 
-      - name: Install oc
-        uses: redhat-actions/openshift-tools-installer@v2
-        with:
-          oc: '4'
+      - name: Openshift GOLD Cluster Login
+        run: |
+          oc login "https://api.gold.devops.gov.bc.ca:6443"
+            --token"${{ secrets.OC4_GOLD_SA_TOKEN }}" \
+            --insecure-skip-tls-verify=true \
+            --namespace: ${{ secrets.OC4_GOLD_LICENSE_PLATE }}
 
       - name: Probe Gold
         run: |
@@ -66,21 +64,18 @@ jobs:
     if: ${{ needs.ProbeGold.result == 'success' }}
 
     steps:
-      - name: Openshift GOLDDR Cluster Login
-        uses: redhat-actions/oc-login@v1.1
-        with:
-          # to get this info do a "oc whoami --show-server" -
-          openshift_server_url: https://api.golddr.devops.gov.bc.ca:6443
-          # get this from the SA secret, it's one of the 4 generated secrets. I'm using the pipeline SA for this workflow.
-          openshift_token: ${{ secrets.OC4_GOLDDR_SA_TOKEN }}
-          insecure_skip_tls_verify: true
-          # Gold and GoldDR license plates are the same so just using GOLD here.
-          namespace: ${{ secrets.OC4_GOLD_LICENSE_PLATE}}
+      - name: Install CLI tools from OpenShift Mirror
+        run: |
+          curl -L -o oc.tar.gz https://mirror.openshift.com/pub/openshift-v4/clients/ocp/latest/openshift-client-linux.tar.gz
+          tar -xvf oc.tar.gz
+          sudo mv oc /usr/local/bin/
 
-      - name: Install oc
-        uses: redhat-actions/openshift-tools-installer@v2
-        with:
-          oc: '4'
+      - name: Openshift GOLDDR Cluster Login
+        run: |
+          oc login "https://api.gold.devops.gov.bc.ca:6443"
+            --token"${{ secrets.OC4_GOLDDR_SA_TOKEN }}" \
+            --insecure-skip-tls-verify=true \
+            --namespace: ${{ secrets.OC4_GOLDDR_LICENSE_PLATE }}
 
       - name: Probe GoldDR
         run: |
